@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  MINISTER
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  assignments  Assignment[]
+}
+
+model Service {
+  id          String       @id @default(cuid())
+  date        DateTime     @unique
+  notes       String?
+  createdAt   DateTime     @default(now())
+  assignments Assignment[]
+  songs       Song[]
+}
+
+model Assignment {
+  id        String   @id @default(cuid())
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  createdAt DateTime @default(now())
+
+  @@unique([serviceId, userId, role])
+}
+
+model Song {
+  id           String   @id @default(cuid())
+  serviceId    String
+  service      Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  title        String
+  key          String?
+  referenceUrl String?
+  harmonyNotes String?  @db.Text
+  order        Int
+  createdAt    DateTime @default(now())
+}
